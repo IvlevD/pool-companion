@@ -2,7 +2,7 @@ import { Card } from '../ui/Card'
 import { useSettings } from '../../hooks/useSettings'
 import type { TestParameterKey } from '../../types/testEntry'
 
-const PARAMETERS: TestParameterKey[] = ['FC', 'TC', 'TA', 'CH', 'pH', 'CYA']
+const PARAMETERS: TestParameterKey[] = ['FC', 'TC', 'TA', 'CH', 'pH', 'Clarity', 'CYA']
 
 export function TargetRangesPanel() {
   const { settings, updateSettings } = useSettings()

@@ -23,6 +23,7 @@ export const DEFAULT_TARGET_RANGES = {
   CH: { min: 200, max: 400 },
   pH: { min: 7.2, max: 7.8 },
   CYA: { min: 30, max: 50 },
+  Clarity: { min: 8, max: 10 },
 } as const
 
 // STANDARD: liquid chlorine (10% strength) dosing rule of thumb - raising 1ppm

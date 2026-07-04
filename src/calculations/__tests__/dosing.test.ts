@@ -19,7 +19,7 @@ function baseSettings(overrides: Partial<AppSettings> = {}): AppSettings {
     targetRanges: DEFAULT_TARGET_RANGES,
     dropFactors: DEFAULT_DROP_FACTORS,
     demandFactors: { acidDemandOzMuriaticPerDropPer10kGal: 1.5, baseDemandOzSodaAshPerDropPer10kGal: 1.5 },
-    visibleTests: { FC: true, TC: true, TA: true, CH: true, pH: true, CYA: true },
+    visibleTests: { FC: true, TC: true, TA: true, CH: true, pH: true, CYA: true, Clarity: true },
     demandTestsVisible: { acid: true, base: true },
     theme: 'dark',
     ...overrides,

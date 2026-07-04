@@ -24,6 +24,7 @@ export function TestEntryForm() {
     CH: 0,
   })
   const [ph, setPh] = useState(7.4)
+  const [clarity, setClarity] = useState(10)
   const [cya, setCya] = useState(0)
   const [acidDemandDrops, setAcidDemandDrops] = useState(0)
   const [baseDemandDrops, setBaseDemandDrops] = useState(0)
@@ -48,6 +49,9 @@ export function TestEntryForm() {
     }
     if (visible.pH) {
       readings.push({ parameter: 'pH', method: 'direct', rawInput: ph, computedPpm: ph })
+    }
+    if (visible.Clarity) {
+      readings.push({ parameter: 'Clarity', method: 'direct', rawInput: clarity, computedPpm: clarity })
     }
     if (visible.CYA && cya > 0) {
       readings.push({ parameter: 'CYA', method: 'direct', rawInput: cya, computedPpm: cya })
@@ -92,6 +96,16 @@ export function TestEntryForm() {
       ))}
 
       {visible.pH && <PHStepper value={ph} onChange={setPh} />}
+
+      {visible.Clarity && (
+        <div className="flex items-center justify-between gap-4 py-2">
+          <div>
+            <p className="text-sm font-medium text-ink-primary">Water Clarity</p>
+            <p className="text-xs text-ink-muted">0 = cloudy, 10 = crystal clear</p>
+          </div>
+          <Stepper value={clarity} onChange={setClarity} min={0} max={10} />
+        </div>
+      )}
 
       {visible.CYA && (
         <div className="flex items-center justify-between gap-4 py-2">

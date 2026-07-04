@@ -1,4 +1,4 @@
-export type TestParameterKey = 'FC' | 'TC' | 'TA' | 'CH' | 'pH' | 'CYA'
+export type TestParameterKey = 'FC' | 'TC' | 'TA' | 'CH' | 'pH' | 'CYA' | 'Clarity'
 export type DropCountParameterKey = 'FC' | 'TC' | 'TA' | 'CH'
 
 export interface TestReading {

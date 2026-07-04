@@ -9,6 +9,7 @@ export const SERIES_COLOR = {
   CH: 'var(--series-1)',
   pH: 'var(--series-1)',
   CYA: 'var(--series-1)',
+  Clarity: 'var(--series-1)',
 } as const
 
 export const CHART_CHROME = {

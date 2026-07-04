@@ -72,6 +72,7 @@ export function weatherAdjustment(
     case 'CH':
       return Math.max(0, forecastDay.tempMaxF - 85) * CH_PPM_GAIN_PER_DEGREE_ABOVE_85F
     case 'CYA':
+    case 'Clarity':
       return 0
   }
 }

@@ -9,6 +9,7 @@ const PARAMETERS: { key: TestParameterKey; label: string }[] = [
   { key: 'TA', label: 'Total Alkalinity' },
   { key: 'CH', label: 'Calcium Hardness' },
   { key: 'pH', label: 'pH' },
+  { key: 'Clarity', label: 'Water Clarity' },
   { key: 'CYA', label: 'Cyanuric Acid' },
 ]
 

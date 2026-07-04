@@ -20,6 +20,7 @@ const SINGLE_PARAMS: { key: Exclude<TestParameterKey, 'FC' | 'TC'>; label: strin
   { key: 'TA', label: 'Total Alkalinity', unit: 'ppm' },
   { key: 'CH', label: 'Calcium Hardness', unit: 'ppm' },
   { key: 'pH', label: 'pH', unit: '' },
+  { key: 'Clarity', label: 'Water Clarity', unit: '' },
   { key: 'CYA', label: 'Cyanuric Acid', unit: 'ppm' },
 ]
 
@@ -51,7 +52,15 @@ export function TrendsPage() {
   }, [chemicalAdditions])
 
   const readingsByParam = useMemo(() => {
-    const map: Record<TestParameterKey, ChartPoint[]> = { FC: [], TC: [], TA: [], CH: [], pH: [], CYA: [] }
+    const map: Record<TestParameterKey, ChartPoint[]> = {
+      FC: [],
+      TC: [],
+      TA: [],
+      CH: [],
+      pH: [],
+      CYA: [],
+      Clarity: [],
+    }
     for (const session of sessions) {
       const date = new Date(session.timestamp).toISOString()
       for (const reading of session.readings) {
