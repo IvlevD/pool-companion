@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --surface: rgba(255, 255, 255, 0.28);
+  --page: #eaf3fb;
+  --ink-primary: #0a1f3d;
+  --ink-secondary: #2f5d8a;
+  --ink-muted: #5b7f9e;
+  --gridline: #cddbe8;
+  --baseline: #a9c2d6;
+  --border-hairline: rgba(20, 60, 100, 0.14);
+
+  --series-1: #2a78d6;
+  --series-2: #1baf7a;
+  --series-3: #eda100;
+  --series-4: #008300;
+  --series-5: #4a3aa7;
+  --series-6: #e34948;
+  --series-7: #e87ba4;
+  --series-8: #eb6834;
+
+  --status-good: #0ca30c;
+  --status-warning: #fab219;
+  --status-serious: #ec835a;
+  --status-critical: #d03b3b;
+
+  --scene-bg:
+    radial-gradient(circle at 12% 18%, rgba(125, 211, 252, 0.55) 0%, rgba(125, 211, 252, 0) 32%),
+    radial-gradient(circle at 82% 12%, rgba(56, 189, 248, 0.5) 0%, rgba(56, 189, 248, 0) 30%),
+    radial-gradient(circle at 78% 78%, rgba(96, 165, 250, 0.45) 0%, rgba(96, 165, 250, 0) 35%),
+    radial-gradient(circle at 22% 82%, rgba(191, 219, 254, 0.6) 0%, rgba(191, 219, 254, 0) 32%),
+    linear-gradient(160deg, #eaf6ff 0%, #d3ecfb 40%, #b9e0f7 70%, #eaf6ff 100%);
+
+  color-scheme: light;
+}
+
+.dark {
+  --surface: rgba(18, 34, 56, 0.32);
+  --page: #061423;
+  --ink-primary: #e8f2ff;
+  --ink-secondary: #9dc0e8;
+  --ink-muted: #6f93b8;
+  --gridline: #1f3550;
+  --baseline: #2c4a6b;
+  --border-hairline: rgba(160, 205, 255, 0.16);
+
+  --series-1: #3987e5;
+  --series-2: #199e70;
+  --series-3: #c98500;
+  --series-4: #008300;
+  --series-5: #9085e9;
+  --series-6: #e66767;
+  --series-7: #d55181;
+  --series-8: #d95926;
+
+  --status-good: #0ca30c;
+  --status-warning: #fab219;
+  --status-serious: #ec835a;
+  --status-critical: #d03b3b;
+
+  --scene-bg:
+    radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35) 0%, rgba(56, 189, 248, 0) 32%),
+    radial-gradient(circle at 82% 12%, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0) 30%),
+    radial-gradient(circle at 78% 78%, rgba(14, 165, 233, 0.28) 0%, rgba(14, 165, 233, 0) 35%),
+    radial-gradient(circle at 22% 82%, rgba(37, 99, 235, 0.25) 0%, rgba(37, 99, 235, 0) 32%),
+    linear-gradient(160deg, #01111f 0%, #032033 40%, #04314d 70%, #011420 100%);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-page: var(--page);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-gridline: var(--gridline);
+  --color-baseline: var(--baseline);
+  --color-border-hairline: var(--border-hairline);
+
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-series-8: var(--series-8);
+
+  --color-status-good: var(--status-good);
+  --color-status-warning: var(--status-warning);
+  --color-status-serious: var(--status-serious);
+  --color-status-critical: var(--status-critical);
+}
+
+body {
+  margin: 0;
+  position: relative;
+  min-height: 100svh;
+  color: var(--color-ink-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--scene-bg);
+}
+
+#root {
+  min-height: 100svh;
+}
