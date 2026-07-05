@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTestSessions } from '../hooks/useTestSessions'
 import { useSettings } from '../hooks/useSettings'
@@ -12,6 +13,7 @@ import { ChlorineGroupChart, type ChlorinePoint } from '../components/charts/Chl
 import { DataTableView, type DataTableRow } from '../components/charts/DataTableView'
 import { SERIES_COLOR } from '../components/charts/chartTheme'
 import { predictSeries } from '../calculations/prediction'
+import { getSwimSafety } from '../calculations/swimSafety'
 import { round2 } from '../utils/format'
 import type { TestParameterKey, HighUseDayLog } from '../types/testEntry'
 import type { ChemicalAddition } from '../types/chemicalAddition'
@@ -124,6 +126,8 @@ export function TrendsPage() {
     return <p className="text-sm text-ink-secondary">Log a test to see trends here.</p>
   }
 
+  const swimSafety = getSwimSafety(sessions[sessions.length - 1])
+
   const locationConfigured = Boolean(settings.location.label || settings.location.lat !== undefined)
   let predictionStatus: string | null = null
   if (!locationConfigured) {
@@ -151,6 +155,41 @@ export function TrendsPage() {
 
   return (
     <div className="space-y-6">
+      <Card
+        className={clsx(
+          'flex items-start gap-3',
+          swimSafety.status === 'safe' && 'border-status-good/50',
+          swimSafety.status === 'unsafe' && 'border-status-critical/50',
+        )}
+      >
+        <span
+          className={clsx(
+            'mt-0.5 text-lg leading-none',
+            swimSafety.status === 'safe' && 'text-status-good',
+            swimSafety.status === 'unsafe' && 'text-status-critical',
+            swimSafety.status === 'unknown' && 'text-ink-muted',
+          )}
+        >
+          {swimSafety.status === 'safe' ? '✓' : swimSafety.status === 'unsafe' ? '⚠' : '–'}
+        </span>
+        <div>
+          <p className="text-sm font-semibold text-ink-primary">
+            {swimSafety.status === 'safe'
+              ? 'Safe to swim'
+              : swimSafety.status === 'unsafe'
+                ? 'Avoid swimming right now'
+                : 'Swim safety unknown'}
+          </p>
+          {swimSafety.reasons.length > 0 && (
+            <ul className="mt-1 space-y-0.5 text-xs text-ink-muted">
+              {swimSafety.reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Card>
+
       <div className="flex items-center justify-between gap-4">
         {predictionStatus && <p className="text-xs text-ink-muted">{predictionStatus}</p>}
         <Button variant="secondary" className="ml-auto" onClick={() => setShowTable((v) => !v)}>

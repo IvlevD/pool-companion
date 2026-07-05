@@ -55,3 +55,17 @@ export const CH_PPM_GAIN_PER_DEGREE_ABOVE_85F = 0.5
 // ASSUMPTION: heuristic same-day effect of an expected high-use day
 export const HIGH_USE_DAY_FC_PPM_LOSS = 0.5
 export const HIGH_USE_DAY_PH_LOSS = 0.05
+
+// STANDARD: CDC "Healthy Swimming" guidance - minimum free chlorine needed to
+// reliably inactivate germs in a pool
+export const MIN_SAFE_FC_PPM = 1
+// ASSUMPTION: common industry caution threshold, not a formal CDC limit -
+// very high FC can still irritate skin/eyes and bleach swimwear
+export const MAX_SAFE_FC_PPM = 10
+// STANDARD: CDC / APSP guidance - pH outside this band irritates skin and
+// eyes and reduces chlorine's disinfecting power
+export const MIN_SAFE_PH = 7.0
+export const MAX_SAFE_PH = 8.0
+// STANDARD: CDC guidance - combined chlorine (chloramines) above this causes
+// the "chlorine smell" and eye/respiratory irritation
+export const MAX_SAFE_CC_PPM = 0.5
