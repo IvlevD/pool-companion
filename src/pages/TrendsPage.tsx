@@ -190,11 +190,18 @@ export function TrendsPage() {
         </div>
       </Card>
 
-      <div className="flex items-center justify-between gap-4">
-        {predictionStatus && <p className="text-xs text-ink-muted">{predictionStatus}</p>}
-        <Button variant="secondary" className="ml-auto" onClick={() => setShowTable((v) => !v)}>
-          {showTable ? 'Show charts' : 'Show as table'}
-        </Button>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-4">
+          {predictionStatus && <p className="text-xs text-ink-muted">{predictionStatus}</p>}
+          <Button variant="secondary" className="ml-auto" onClick={() => setShowTable((v) => !v)}>
+            {showTable ? 'Show charts' : 'Show as table'}
+          </Button>
+        </div>
+        {!showTable && forecast.length > 0 && (
+          <p className="text-xs text-ink-muted">
+            Dashed line = predicted trend, based on the weather forecast.
+          </p>
+        )}
       </div>
 
       {showTable ? (
