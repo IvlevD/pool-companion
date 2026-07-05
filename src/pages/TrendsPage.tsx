@@ -234,6 +234,7 @@ export function TrendsPage() {
                 )}
                 color={SERIES_COLOR[p.key]}
                 targetRange={settings.targetRanges[p.key]}
+                yDomain={p.key === 'Clarity' ? [0, 10] : undefined}
               />
             </Card>
           ))}

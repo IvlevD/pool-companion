@@ -28,9 +28,10 @@ interface ParameterChartProps {
   data: ChartPoint[]
   color: string
   targetRange?: { min: number; max: number }
+  yDomain?: [number, number]
 }
 
-export function ParameterChart({ title, unit, data, color, targetRange }: ParameterChartProps) {
+export function ParameterChart({ title, unit, data, color, targetRange, yDomain }: ParameterChartProps) {
   const [activeMarkerId, setActiveMarkerId] = useState<string | null>(null)
   const historical = data.filter((d) => !d.predicted)
   const predicted = data.filter((d) => d.predicted)
@@ -70,6 +71,7 @@ export function ParameterChart({ title, unit, data, color, targetRange }: Parame
             stroke={CHART_CHROME.baseline}
             tick={{ fill: CHART_CHROME.inkMuted, fontSize: 11 }}
             width={36}
+            domain={yDomain ?? ['auto', 'auto']}
           />
           <Tooltip content={<ChartTooltip />} cursor={{ stroke: CHART_CHROME.baseline }} />
 
