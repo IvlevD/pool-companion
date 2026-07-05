@@ -59,7 +59,8 @@ export function TestEntryForm() {
       readings.push({ parameter: 'CYA', method: 'direct', rawInput: cya, computedPpm: cya })
     }
 
-    const timestamp = new Date(`${entryDate}T${entryTime}`).getTime()
+    const parsedTimestamp = new Date(`${entryDate}T${entryTime}`).getTime()
+    const timestamp = Number.isNaN(parsedTimestamp) ? Date.now() : parsedTimestamp
 
     await addTestSession({
       timestamp,

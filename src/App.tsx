@@ -19,7 +19,7 @@ function App() {
   const ActivePage = TABS.find((tab) => tab.key === activeTab)!.page
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-3xl flex-col px-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+    <div className="mx-auto flex min-h-svh max-w-3xl flex-col px-4 pb-[calc(7rem+env(safe-area-inset-bottom))]">
       <header className="py-6">
         <h1 className="text-xl font-semibold text-ink-primary">Pool Companion</h1>
         <p className="text-sm text-ink-muted">Taylor K-2006 test log &amp; water chemistry assistant</p>
@@ -29,7 +29,7 @@ function App() {
         <ActivePage />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 border-t border-border-hairline bg-surface pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+      <nav className="fixed inset-x-0 bottom-0 border-t border-border-hairline bg-surface pb-[calc(env(safe-area-inset-bottom)+18px)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-3xl">
           {TABS.map((tab) => (
             <button
@@ -37,7 +37,7 @@ function App() {
               type="button"
               onClick={() => setActiveTab(tab.key)}
               className={clsx(
-                'flex-1 px-2 pt-3 pb-1.5 text-sm font-medium transition-colors',
+                'flex-1 px-2 pt-3.5 pb-1 text-sm font-medium transition-colors',
                 activeTab === tab.key
                   ? 'text-series-1'
                   : 'text-ink-muted hover:text-ink-secondary',

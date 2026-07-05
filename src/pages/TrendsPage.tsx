@@ -73,6 +73,9 @@ export function TrendsPage() {
         })
       }
     }
+    for (const key of Object.keys(map) as TestParameterKey[]) {
+      map[key].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+    }
     return map
   }, [sessions, additionLabelsByParam])
 
@@ -100,7 +103,9 @@ export function TrendsPage() {
   const chlorinePoints: ChlorinePoint[] = useMemo(() => {
     const fcByDate = new Map(readingsByParam.FC.map((p) => [p.date, p.value]))
     const tcByDate = new Map(readingsByParam.TC.map((p) => [p.date, p.value]))
-    const dates = [...new Set([...fcByDate.keys(), ...tcByDate.keys()])].sort()
+    const dates = [...new Set([...fcByDate.keys(), ...tcByDate.keys()])].sort(
+      (a, b) => Date.parse(a) - Date.parse(b),
+    )
     const historical: ChlorinePoint[] = dates.map((date) => ({
       date,
       FC: fcByDate.get(date) ?? 0,
@@ -224,7 +229,9 @@ export function TrendsPage() {
               <ParameterChart
                 title={p.label}
                 unit={p.unit}
-                data={[...readingsByParam[p.key], ...(predictedByParam[p.key] ?? [])]}
+                data={[...readingsByParam[p.key], ...(predictedByParam[p.key] ?? [])].sort(
+                  (a, b) => Date.parse(a.date) - Date.parse(b.date),
+                )}
                 color={SERIES_COLOR[p.key]}
                 targetRange={settings.targetRanges[p.key]}
               />
