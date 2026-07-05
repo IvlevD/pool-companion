@@ -31,13 +31,50 @@ interface ParameterChartProps {
   yDomain?: [number, number]
 }
 
+interface ChartRow {
+  date: string
+  value?: number
+  predictedValue?: number
+  additionLabel?: string
+}
+
+// Recharts' category axis falls back to plain serial-index positioning if any
+// two points across the chart's Lines share the same category (date) value -
+// so historical and predicted data must live in ONE row per date (different
+// columns), never two overlapping Lines with their own separately-repeated
+// "bridge" date, or the x-axis order silently scrambles.
+function toRows(data: ChartPoint[]): ChartRow[] {
+  const sorted = [...data].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+  const historicalPoints = sorted.filter((d) => !d.predicted)
+  const predictedPoints = sorted.filter((d) => d.predicted)
+
+  const rowsByDate = new Map<string, ChartRow>()
+  for (const p of historicalPoints) {
+    rowsByDate.set(p.date, { date: p.date, value: p.value, additionLabel: p.additionLabel })
+  }
+  for (const p of predictedPoints) {
+    const existing = rowsByDate.get(p.date)
+    if (existing) {
+      existing.predictedValue = p.value
+    } else {
+      rowsByDate.set(p.date, { date: p.date, predictedValue: p.value })
+    }
+  }
+
+  const lastHistorical = historicalPoints[historicalPoints.length - 1]
+  if (lastHistorical && predictedPoints.length > 0) {
+    rowsByDate.get(lastHistorical.date)!.predictedValue = lastHistorical.value
+  }
+
+  return Array.from(rowsByDate.values()).sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+}
+
 export function ParameterChart({ title, unit, data, color, targetRange, yDomain }: ParameterChartProps) {
   const [activeMarkerId, setActiveMarkerId] = useState<string | null>(null)
-  const historical = data.filter((d) => !d.predicted)
-  const predicted = data.filter((d) => d.predicted)
-  // include the last historical point so the predicted line connects with no gap
-  const predictedWithBridge = historical.length > 0 ? [historical[historical.length - 1], ...predicted] : predicted
-  const todayDate = predicted.length > 0 ? historical[historical.length - 1]?.date : undefined
+  const rows = toRows(data)
+  const hasPredicted = rows.some((r) => r.predictedValue !== undefined)
+  const lastHistoricalRow = [...rows].reverse().find((r) => r.value !== undefined)
+  const todayDate = hasPredicted ? lastHistoricalRow?.date : undefined
 
   if (data.length === 0) {
     return (
@@ -58,7 +95,7 @@ export function ParameterChart({ title, unit, data, color, targetRange, yDomain 
         {unit && <span className="text-ink-muted"> ({unit})</span>}
       </p>
       <ResponsiveContainer width="100%" height={180}>
-        <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
+        <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={CHART_CHROME.gridline} vertical={false} />
           <XAxis
             dataKey="date"
@@ -95,22 +132,20 @@ export function ParameterChart({ title, unit, data, color, targetRange, yDomain 
           )}
 
           <Line
-            data={historical}
             type="monotone"
             dataKey="value"
             name={title}
             stroke={color}
             strokeWidth={2}
             strokeLinecap="round"
-            dot={createAdditionDot<ChartPoint>(activeMarkerId, setActiveMarkerId, (p) => p.additionLabel)}
+            dot={createAdditionDot<ChartRow>(activeMarkerId, setActiveMarkerId, (p) => p.additionLabel)}
             activeDot={{ r: 5 }}
             isAnimationActive={false}
           />
-          {predictedWithBridge.length > 1 && (
+          {hasPredicted && (
             <Line
-              data={predictedWithBridge}
               type="monotone"
-              dataKey="value"
+              dataKey="predictedValue"
               name={`${title} (predicted)`}
               stroke={color}
               strokeWidth={2}

@@ -38,6 +38,53 @@ const SERIES = [
   { key: 'CC', label: 'Combined Chlorine', color: SERIES_COLOR.CC },
 ] as const
 
+interface ChlorineRow {
+  date: string
+  FC?: number
+  TC?: number
+  CC?: number
+  FC_predicted?: number
+  TC_predicted?: number
+  CC_predicted?: number
+  fcAdditionLabel?: string
+}
+
+// Recharts' category axis falls back to plain serial-index positioning if any
+// two points across the chart's Lines share the same category (date) value -
+// so historical and predicted data must live in ONE row per date (different
+// columns), never two overlapping Lines with their own separately-repeated
+// "bridge" date, or the x-axis order silently scrambles.
+function toRows(data: EnrichedChlorinePoint[]): ChlorineRow[] {
+  const sorted = [...data].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+  const historicalPoints = sorted.filter((d) => !d.predicted)
+  const predictedPoints = sorted.filter((d) => d.predicted)
+
+  const rowsByDate = new Map<string, ChlorineRow>()
+  for (const p of historicalPoints) {
+    rowsByDate.set(p.date, { date: p.date, FC: p.FC, TC: p.TC, CC: p.CC, fcAdditionLabel: p.fcAdditionLabel })
+  }
+  for (const p of predictedPoints) {
+    const existing = rowsByDate.get(p.date)
+    if (existing) {
+      existing.FC_predicted = p.FC
+      existing.TC_predicted = p.TC
+      existing.CC_predicted = p.CC
+    } else {
+      rowsByDate.set(p.date, { date: p.date, FC_predicted: p.FC, TC_predicted: p.TC, CC_predicted: p.CC })
+    }
+  }
+
+  const lastHistorical = historicalPoints[historicalPoints.length - 1]
+  if (lastHistorical && predictedPoints.length > 0) {
+    const row = rowsByDate.get(lastHistorical.date)!
+    row.FC_predicted = lastHistorical.FC
+    row.TC_predicted = lastHistorical.TC
+    row.CC_predicted = lastHistorical.CC
+  }
+
+  return Array.from(rowsByDate.values()).sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+}
+
 function directLabel(seriesLabel: string, color: string, lastIndex: number) {
   return (props: { x?: string | number; y?: string | number; index?: number }) => {
     if (props.index !== lastIndex) return <g />
@@ -62,18 +109,19 @@ export function ChlorineGroupChart({ data }: ChlorineGroupChartProps) {
   }
 
   const enriched: EnrichedChlorinePoint[] = data.map((d) => ({ ...d, CC: combinedChlorinePpm(d.FC, d.TC) }))
-  const historical = enriched.filter((d) => !d.predicted)
-  const predicted = enriched.filter((d) => d.predicted)
-  const predictedWithBridge =
-    historical.length > 0 ? [historical[historical.length - 1], ...predicted] : predicted
-  const lastHistoricalIndex = historical.length - 1
-  const todayDate = predicted.length > 0 ? historical[historical.length - 1]?.date : undefined
+  const rows = toRows(enriched)
+  const hasPredicted = rows.some((r) => r.FC_predicted !== undefined || r.TC_predicted !== undefined)
+  const lastHistoricalIndex = rows.reduce(
+    (acc, r, i) => (r.FC !== undefined || r.TC !== undefined ? i : acc),
+    -1,
+  )
+  const todayDate = hasPredicted ? rows[lastHistoricalIndex]?.date : undefined
 
   return (
     <div>
       <p className="mb-2 text-sm font-medium text-ink-primary">Chlorine (ppm)</p>
       <ResponsiveContainer width="100%" height={200}>
-        <LineChart data={enriched} margin={{ top: 8, right: 48, bottom: 0, left: -12 }}>
+        <LineChart data={rows} margin={{ top: 8, right: 48, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={CHART_CHROME.gridline} vertical={false} />
           <XAxis
             dataKey="date"
@@ -101,7 +149,6 @@ export function ChlorineGroupChart({ data }: ChlorineGroupChartProps) {
           {SERIES.map((s) => (
             <Line
               key={s.key}
-              data={historical}
               type="monotone"
               dataKey={s.key}
               name={s.label}
@@ -110,7 +157,7 @@ export function ChlorineGroupChart({ data }: ChlorineGroupChartProps) {
               strokeLinecap="round"
               dot={
                 s.key === 'FC'
-                  ? createAdditionDot<EnrichedChlorinePoint>(activeMarkerId, setActiveMarkerId, (p) => p.fcAdditionLabel)
+                  ? createAdditionDot<ChlorineRow>(activeMarkerId, setActiveMarkerId, (p) => p.fcAdditionLabel)
                   : false
               }
               activeDot={{ r: 5 }}
@@ -118,13 +165,12 @@ export function ChlorineGroupChart({ data }: ChlorineGroupChartProps) {
               label={directLabel(s.label, s.color, lastHistoricalIndex)}
             />
           ))}
-          {predictedWithBridge.length > 1 &&
+          {hasPredicted &&
             SERIES.map((s) => (
               <Line
                 key={`${s.key}-predicted`}
-                data={predictedWithBridge}
                 type="monotone"
-                dataKey={s.key}
+                dataKey={`${s.key}_predicted`}
                 name={`${s.label} (predicted)`}
                 stroke={s.color}
                 strokeWidth={2}
