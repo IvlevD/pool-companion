@@ -10,13 +10,15 @@ import { useSettings } from '../../hooks/useSettings'
 import { addTestSession } from '../../db/repositories/testSessionRepo'
 import { addHighUseDayLog } from '../../db/repositories/highUseDayRepo'
 import { dropsToPpm } from '../../calculations/dropConversion'
-import { todayIsoDate } from '../../utils/date'
+import { toLocalDateString, toLocalTimeString } from '../../utils/date'
 import type { DropCountParameterKey, TestReading } from '../../types/testEntry'
 
 const DROP_PARAMS: DropCountParameterKey[] = ['FC', 'TC', 'TA', 'CH']
 
 export function TestEntryForm() {
   const { settings } = useSettings()
+  const [entryDate, setEntryDate] = useState(() => toLocalDateString(new Date()))
+  const [entryTime, setEntryTime] = useState(() => toLocalTimeString(new Date()))
   const [drops, setDrops] = useState<Record<DropCountParameterKey, number>>({
     FC: 0,
     TC: 0,
@@ -57,8 +59,10 @@ export function TestEntryForm() {
       readings.push({ parameter: 'CYA', method: 'direct', rawInput: cya, computedPpm: cya })
     }
 
+    const timestamp = new Date(`${entryDate}T${entryTime}`).getTime()
+
     await addTestSession({
-      timestamp: Date.now(),
+      timestamp,
       readings,
       acidDemandDrops: acidDemandDrops || undefined,
       baseDemandDrops: baseDemandDrops || undefined,
@@ -67,12 +71,14 @@ export function TestEntryForm() {
 
     if (highUseDayExpected) {
       await addHighUseDayLog({
-        date: todayIsoDate(),
+        date: entryDate,
         highUseDayExpected: true,
         source: 'testSession',
       })
     }
 
+    setEntryDate(toLocalDateString(new Date()))
+    setEntryTime(toLocalTimeString(new Date()))
     setDrops({ FC: 0, TC: 0, TA: 0, CH: 0 })
     setAcidDemandDrops(0)
     setBaseDemandDrops(0)
@@ -83,7 +89,34 @@ export function TestEntryForm() {
 
   return (
     <Card className="space-y-1 divide-y divide-border-hairline">
-      <h2 className="pb-2 text-lg font-semibold text-ink-primary">Water Sample Test Data</h2>
+      <h2 className="text-lg font-semibold text-ink-primary">Water Sample Test Data</h2>
+
+      <div className="flex items-center gap-3 py-2">
+        <div className="flex-1">
+          <label htmlFor="entry-date" className="mb-1 block text-xs text-ink-muted">
+            Date
+          </label>
+          <input
+            id="entry-date"
+            type="date"
+            value={entryDate}
+            onChange={(e) => setEntryDate(e.target.value)}
+            className="w-full rounded-md border border-border-hairline bg-transparent px-2 py-1.5 text-ink-primary"
+          />
+        </div>
+        <div className="flex-1">
+          <label htmlFor="entry-time" className="mb-1 block text-xs text-ink-muted">
+            Time
+          </label>
+          <input
+            id="entry-time"
+            type="time"
+            value={entryTime}
+            onChange={(e) => setEntryTime(e.target.value)}
+            className="w-full rounded-md border border-border-hairline bg-transparent px-2 py-1.5 text-ink-primary"
+          />
+        </div>
+      </div>
 
       {DROP_PARAMS.filter((p) => visible[p]).map((param) => (
         <DropCountInput
