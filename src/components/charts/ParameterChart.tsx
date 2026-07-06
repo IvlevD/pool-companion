@@ -43,6 +43,15 @@ interface ChartRow {
 // so historical and predicted data must live in ONE row per date (different
 // columns), never two overlapping Lines with their own separately-repeated
 // "bridge" date, or the x-axis order silently scrambles.
+//
+// Historical points carry a full ISO timestamp while predicted/forecast
+// points carry a bare YYYY-MM-DD - grouping must happen on the calendar day
+// (the first 10 chars of either format), or the same day collides into two
+// separate rows instead of merging.
+function dayKey(date: string): string {
+  return date.slice(0, 10)
+}
+
 function toRows(data: ChartPoint[]): ChartRow[] {
   const sorted = [...data].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
   const historicalPoints = sorted.filter((d) => !d.predicted)
@@ -50,20 +59,21 @@ function toRows(data: ChartPoint[]): ChartRow[] {
 
   const rowsByDate = new Map<string, ChartRow>()
   for (const p of historicalPoints) {
-    rowsByDate.set(p.date, { date: p.date, value: p.value, additionLabel: p.additionLabel })
+    rowsByDate.set(dayKey(p.date), { date: dayKey(p.date), value: p.value, additionLabel: p.additionLabel })
   }
   for (const p of predictedPoints) {
-    const existing = rowsByDate.get(p.date)
+    const key = dayKey(p.date)
+    const existing = rowsByDate.get(key)
     if (existing) {
       existing.predictedValue = p.value
     } else {
-      rowsByDate.set(p.date, { date: p.date, predictedValue: p.value })
+      rowsByDate.set(key, { date: key, predictedValue: p.value })
     }
   }
 
   const lastHistorical = historicalPoints[historicalPoints.length - 1]
   if (lastHistorical && predictedPoints.length > 0) {
-    rowsByDate.get(lastHistorical.date)!.predictedValue = lastHistorical.value
+    rowsByDate.get(dayKey(lastHistorical.date))!.predictedValue = lastHistorical.value
   }
 
   return Array.from(rowsByDate.values()).sort((a, b) => Date.parse(a.date) - Date.parse(b.date))

@@ -54,6 +54,15 @@ interface ChlorineRow {
 // so historical and predicted data must live in ONE row per date (different
 // columns), never two overlapping Lines with their own separately-repeated
 // "bridge" date, or the x-axis order silently scrambles.
+//
+// Historical points carry a full ISO timestamp while predicted/forecast
+// points carry a bare YYYY-MM-DD - grouping must happen on the calendar day
+// (the first 10 chars of either format), or the same day collides into two
+// separate rows instead of merging.
+function dayKey(date: string): string {
+  return date.slice(0, 10)
+}
+
 function toRows(data: EnrichedChlorinePoint[]): ChlorineRow[] {
   const sorted = [...data].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
   const historicalPoints = sorted.filter((d) => !d.predicted)
@@ -61,22 +70,24 @@ function toRows(data: EnrichedChlorinePoint[]): ChlorineRow[] {
 
   const rowsByDate = new Map<string, ChlorineRow>()
   for (const p of historicalPoints) {
-    rowsByDate.set(p.date, { date: p.date, FC: p.FC, TC: p.TC, CC: p.CC, fcAdditionLabel: p.fcAdditionLabel })
+    const key = dayKey(p.date)
+    rowsByDate.set(key, { date: key, FC: p.FC, TC: p.TC, CC: p.CC, fcAdditionLabel: p.fcAdditionLabel })
   }
   for (const p of predictedPoints) {
-    const existing = rowsByDate.get(p.date)
+    const key = dayKey(p.date)
+    const existing = rowsByDate.get(key)
     if (existing) {
       existing.FC_predicted = p.FC
       existing.TC_predicted = p.TC
       existing.CC_predicted = p.CC
     } else {
-      rowsByDate.set(p.date, { date: p.date, FC_predicted: p.FC, TC_predicted: p.TC, CC_predicted: p.CC })
+      rowsByDate.set(key, { date: key, FC_predicted: p.FC, TC_predicted: p.TC, CC_predicted: p.CC })
     }
   }
 
   const lastHistorical = historicalPoints[historicalPoints.length - 1]
   if (lastHistorical && predictedPoints.length > 0) {
-    const row = rowsByDate.get(lastHistorical.date)!
+    const row = rowsByDate.get(dayKey(lastHistorical.date))!
     row.FC_predicted = lastHistorical.FC
     row.TC_predicted = lastHistorical.TC
     row.CC_predicted = lastHistorical.CC
