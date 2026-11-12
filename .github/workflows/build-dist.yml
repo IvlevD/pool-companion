@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'dist/**'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -29,3 +30,23 @@ jobs:
           git add -f dist
           git diff --staged --quiet || git commit -m "chore: rebuild dist [skip ci]"
           git push
+
+      - name: Publish dist/ into IvlevD/sites pool/ (replaces only that folder)
+        env:
+          SITES_DEPLOY_KEY: ${{ secrets.SITES_DEPLOY_KEY }}
+          SITES_DIR: pool
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$SITES_DEPLOY_KEY" > ~/.ssh/sites_key && chmod 600 ~/.ssh/sites_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/sites_key -o IdentitiesOnly=yes"
+          git clone --depth 1 git@github.com:IvlevD/sites.git "$RUNNER_TEMP/sites"
+          rm -rf "$RUNNER_TEMP/sites/$SITES_DIR" && mkdir -p "$RUNNER_TEMP/sites/$SITES_DIR"
+          cp -r dist/. "$RUNNER_TEMP/sites/$SITES_DIR/"
+          cd "$RUNNER_TEMP/sites"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A "$SITES_DIR"
+          if git diff --cached --quiet; then echo "no changes in $SITES_DIR/"; exit 0; fi
+          git commit -m "$SITES_DIR: publish IvlevD/pool-companion@${GITHUB_SHA::7}"
+          for i in 1 2 3 4; do git push origin main && exit 0; sleep $((i*3)); git pull --rebase origin main; done
+          exit 1
